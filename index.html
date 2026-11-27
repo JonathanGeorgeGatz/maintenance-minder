@@ -4,72 +4,273 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Maintenance Minder — free vehicle &amp; equipment service board</title>
+<meta name="description" content="Free, offline service almanac for vehicles and equipment: what is overdue, what is due soon at the rate you use each machine, and what breakdowns cost against planned service.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f4ecd8' stroke='%234f6b2f' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23a3461f' stroke-width='3' stroke-dasharray='5 4'/%3E%3Cpath d='M32 14v18l10 8' fill='none' stroke='%232a2418' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- IDENTITY: "Botanical / Almanac" — old-style serif, parchment, double-rule almanac frames, ornament rules, seasonal service wheel. (11-27 identity rule) -->
 <style>
-  :root { --ink:#20262b; --paper:#fbfaf6; --line:#d9d4c8; --red:#9d2f22; --amber:#9a6a0b; --gold:#7c5e10; --green:#2f6b43; --accent:#b23a2e; --slate:#4a6b8a; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--paper); }
-  header { padding:26px 28px 14px; border-bottom:3px solid var(--accent); }
-  header h1 { margin:0 0 4px; font-size:26px; }
-  header p { margin:0; color:#5a5f54; max-width:70ch; }
-  main { padding:20px 28px 60px; max-width:1180px; margin:0 auto; }
-  .inputs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
-  .inputs label { font-weight:600; display:block; margin-bottom:4px; }
-  textarea { width:100%; height:150px; font:12px/1.4 ui-monospace, Menlo, Consolas, monospace; border:1px solid var(--line); border-radius:6px; padding:8px; background:#fff; }
-  .settings { display:flex; flex-wrap:wrap; gap:16px; align-items:end; margin:16px 0; }
-  .settings label { font-size:13px; font-weight:600; display:block; }
-  .settings input { width:130px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:14px inherit; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:10px 18px; font:600 15px inherit; cursor:pointer; }
-  button.ghost { background:var(--slate); }
-  #banner { display:none; background:var(--red); color:#fff; font-weight:700; padding:12px 16px; border-radius:6px; margin:14px 0; font-size:17px; }
-  table { border-collapse:collapse; width:100%; margin:10px 0 22px; background:#fff; border:1px solid var(--line); }
-  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); font-size:14px; }
-  th { background:#efece3; font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; }
-  .chip { display:inline-block; padding:2px 9px; border-radius:11px; color:#fff; font-size:12.5px; font-weight:700; white-space:nowrap; }
-  .c-OVERDUE { background:var(--red); } .c-NEEDS { background:var(--amber); } .c-DUE { background:var(--gold); } .c-OK { background:var(--green); }
-  h2 { font-size:18px; margin:26px 0 6px; }
-  .note { color:#5a5f54; font-size:13px; }
-  #recon { margin-top:26px; padding:12px 16px; background:#efece3; border-radius:6px; font-size:14px; }
-  footer { padding:18px 28px 40px; color:#6a6f63; font-size:13px; }
-  .num { font-variant-numeric: tabular-nums; }
+:root{
+  --bg:#efe6cf; --page:#f7f0dd; --card:#fbf6e8; --ink:#2a2418; --mute:#5e5440; --dim:#8a7d62; --line:#cdbf9c; --line-2:#e2d7b9;
+  --moss:#4f6b2f; --moss-soft:#e3e8cf; --rust:#a3461f; --rust-soft:#f4dfd2; --sky:#2f5f80; --sky-soft:#dde8ee; --gold:#8a6a1e; --gold-soft:#f1e5c4;
+  --brand:#4f6b2f; --brand-ink:#fbf6e8;
+  --f:"Hoefler Text","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif;
+  --s:"Gill Sans","Gill Sans MT","Seravek","Segoe UI",system-ui,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --frame:3px double var(--line);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0d1510; --page:#121c15; --card:#17231b; --ink:#efe4c8; --mute:#c3b796; --dim:#8f8566; --line:#3c4a35; --line-2:#26332a;
+  --moss:#9cc27a; --moss-soft:#1f2f1f; --rust:#e98b5e; --rust-soft:#3a2117; --sky:#8fbbd8; --sky-soft:#17293a; --gold:#d9b25f; --gold-soft:#33291a;
+  --brand:#9cc27a; --brand-ink:#0d1510;}}
+:root[data-theme=dark]{
+  --bg:#0d1510; --page:#121c15; --card:#17231b; --ink:#efe4c8; --mute:#c3b796; --dim:#8f8566; --line:#3c4a35; --line-2:#26332a;
+  --moss:#9cc27a; --moss-soft:#1f2f1f; --rust:#e98b5e; --rust-soft:#3a2117; --sky:#8fbbd8; --sky-soft:#17293a; --gold:#d9b25f; --gold-soft:#33291a;
+  --brand:#9cc27a; --brand-ink:#0d1510;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--f);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 600px at 50% -200px,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+/* brand bar */
+.bar{background:var(--page);border-bottom:var(--frame)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.01em;white-space:nowrap}
+.mark svg{flex:none}
+.sp{flex:1}
+.pill{font:600 12.5px var(--s);color:var(--moss);border:1px solid color-mix(in srgb,var(--moss) 40%,var(--line));padding:3px 10px;border-radius:2px;white-space:nowrap;font-style:italic}
+.bar a.lnk{font:600 14px var(--s);color:var(--mute);text-decoration:none;white-space:nowrap}
+.bar a.lnk:hover{color:var(--ink)}
+.tbtn{appearance:none;background:transparent;border:1px solid var(--line);color:var(--ink);padding:5px 10px;border-radius:2px;font:600 14px var(--s);cursor:pointer}
+@media(max-width:640px){.hide-s{display:none}}
+/* almanac cover */
+.cover{margin:26px 0 0;background:var(--page);border:var(--frame);outline:1px solid var(--line);outline-offset:-9px;padding:30px 22px 26px}
+@media(min-width:900px){.cover{padding:38px 40px 32px}}
+.cgrid{display:grid;gap:26px;align-items:center}
+@media(min-width:900px){.cgrid{grid-template-columns:1.1fr 1fr}}
+.eyebrow{font:600 12.5px var(--s);letter-spacing:.2em;text-transform:uppercase;color:var(--rust)}
+h1{font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.02;letter-spacing:-.01em;margin:12px 0 6px}
+.tag{font-style:italic;font-size:19px;color:var(--moss);margin:0 0 14px}
+.sub{color:var(--mute);font-size:16.5px;max-width:58ch;margin:0}
+.orn{display:flex;align-items:center;gap:12px;color:var(--dim);margin:16px 0 0;font-size:15px}
+.orn:before,.orn:after{content:"";flex:1;height:0;border-top:1px solid var(--line)}
+.wheelbox{display:grid;justify-items:center;gap:10px}
+.wheel{width:100%;max-width:380px;height:auto}
+.wheel .seg{fill:none;stroke:var(--line);stroke-width:1}
+.wheel .ring{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.wheel .ring2{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.wheel .mon{font:600 11px var(--s);fill:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.wheel .mon.now{fill:var(--rust)}
+.wheel .tick{stroke:var(--line);stroke-width:1.2}
+.wheel .now-arm{stroke:var(--rust);stroke-width:2}
+.wheel .ctr-n{font:700 44px var(--f);fill:var(--rust)}
+.wheel .ctr-n.calm{fill:var(--moss)}
+.wheel .ctr-l{font:italic 13px var(--f);fill:var(--mute)}
+.wheel .dot{stroke:var(--card);stroke-width:1.5}
+.wheel .d-OVERDUE{fill:var(--rust)} .wheel .d-NEEDS{fill:var(--gold)} .wheel .d-DUE{fill:var(--sky)} .wheel .d-OK{fill:var(--moss)}
+.wkey{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:500 12.5px var(--s);color:var(--mute)}
+.wkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.wcap{font-style:italic;color:var(--dim);font-size:13.5px;text-align:center;max-width:36ch}
+/* sections */
+.sec{display:flex;align-items:baseline;gap:12px;margin:38px 0 12px;padding-bottom:6px;border-bottom:var(--frame)}
+.sec .rn{font:700 14px var(--f);color:var(--rust);letter-spacing:.06em}
+.sec h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.005em}
+.sec .note2{margin-left:auto;font-style:italic;color:var(--dim);font-size:14px;text-align:right}
+@media(max-width:640px){.sec{flex-wrap:wrap}.sec .note2{margin-left:0;text-align:left;width:100%}}
+.frame{background:var(--card);border:1px solid var(--line);box-shadow:0 0 0 4px var(--page),0 0 0 5px var(--line)}
+.records{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.records{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.drop{position:relative;display:block;padding:18px 18px 16px;cursor:pointer;transition:background .15s}
+.drop:hover,.drop.over{background:var(--moss-soft)}
+.drop.loaded{background:color-mix(in srgb,var(--moss-soft) 60%,var(--card))}
+.drop .num{font:700 30px/1 var(--f);color:var(--moss);font-style:italic}
+.drop h3{margin:6px 0 2px;font-size:18px}
+.drop .hint{font:14px var(--s);color:var(--mute)}
+.drop .cols{font:12px var(--m);color:var(--dim);margin-top:6px}
+.drop .state{font:600 13px var(--s);color:var(--moss);margin-top:6px}
+.drop .state:empty{display:none}
+.drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:2px solid var(--moss);outline-offset:2px}
+details.paste{padding:0 18px 14px}
+details.paste summary{cursor:pointer;font:600 13.5px var(--s);color:var(--mute);font-style:italic}
+details.paste label{display:block;font:600 12px var(--s);color:var(--dim);margin:8px 0 4px;letter-spacing:.06em;text-transform:uppercase}
+textarea{width:100%;height:140px;font:12px/1.4 var(--m);border:1px solid var(--line);border-radius:2px;padding:8px;background:var(--page);color:var(--ink)}
+.reckon{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px}
+@media(min-width:900px){.reckon{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dial{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-top:3px double var(--line)}
+.dial label{display:block;font:600 11.5px var(--s);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dial input{width:100%;margin-top:4px;padding:4px 0;border:0;border-bottom:1px dotted var(--line);background:transparent;color:var(--ink);font:700 19px var(--f);font-variant-numeric:oldstyle-nums tabular-nums;outline:0}
+.dial input:focus{border-bottom:1px solid var(--moss)}
+.dial small{display:block;font:italic 12.5px var(--f);color:var(--dim);margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 0}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 18px;border-radius:2px;font:700 15px var(--s);letter-spacing:.02em;cursor:pointer}
+.btn:hover{border-color:var(--dim)}
+.btn.primary{background:var(--moss);border-color:var(--moss);color:var(--brand-ink)}
+.btn.rust{background:var(--rust);border-color:var(--rust);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.samplenote{font-style:italic;color:var(--dim);font-size:14px}
+.msg{display:none;margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--rust);background:var(--rust-soft);font:14.5px var(--s)}
+/* verdict */
+#banner{display:none;margin:30px 0 0;padding:16px 20px;border:3px double var(--rust);background:var(--rust-soft);color:var(--rust);font:700 21px var(--f);letter-spacing:.04em;text-align:center}
+#okbanner{display:none;margin:30px 0 0;padding:14px 20px;border:3px double var(--moss);background:var(--moss-soft);text-align:center}
+#okbanner b{display:block;font-size:20px;color:var(--moss)}
+#okbanner span{font-style:italic;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+@media(min-width:900px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{padding:16px 18px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);text-align:center}
+@media(min-width:900px){.stat{border-bottom:0}.stat:last-child{border-right:0}}
+@media(max-width:899px){.stat:nth-child(2n){border-right:0}.stat:nth-child(n+3){border-bottom:0}}
+.stat .k{font:600 11.5px var(--s);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.stat .v{font:700 clamp(28px,3.4vw,40px)/1.1 var(--f);margin-top:4px;font-variant-numeric:lining-nums tabular-nums}
+.stat .d{font:italic 14px var(--f);color:var(--mute)}
+.stat.r .v{color:var(--rust)} .stat.g .v{color:var(--gold)} .stat.s .v{color:var(--sky)} .stat.m .v{color:var(--moss)}
+/* tables */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14.5px var(--s)}
+th{text-align:left;padding:10px 12px;font:600 11.5px var(--s);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border-bottom:3px double var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--gold-soft) 55%,transparent)}
+td:first-child{font-weight:700}
+td:first-child{white-space:nowrap}
+#board td:nth-child(2){min-width:130px}
+#board td:nth-child(4){white-space:normal;min-width:170px}
+#money td.num,#repairs td:last-child{text-align:right}
+#money th:not(:first-child),#repairs th:last-child{text-align:right}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+#money tbody tr:last-child td{border-top:3px double var(--line);font-family:var(--f);font-size:16px}
+.chip{display:inline-block;padding:2px 9px;border-radius:2px;font:700 11.5px var(--s);letter-spacing:.06em;white-space:nowrap;border:1px solid}
+.c-OVERDUE{color:var(--rust);background:var(--rust-soft);border-color:color-mix(in srgb,var(--rust) 45%,transparent)}
+.c-NEEDS{color:var(--gold);background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.c-DUE{color:var(--sky);background:var(--sky-soft);border-color:color-mix(in srgb,var(--sky) 45%,transparent)}
+.c-OK{color:var(--moss);background:var(--moss-soft);border-color:color-mix(in srgb,var(--moss) 45%,transparent)}
+.note{font:italic 14.5px var(--f);color:var(--mute);margin:10px 2px 0}
+.two{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#recon{margin-top:14px;padding:12px 16px;border:1px dashed var(--line);background:var(--page);font:14.5px var(--s)}
+.audit{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.audit span{font:600 12.5px var(--s);padding:4px 10px;border:1px solid;border-radius:2px}
+.audit .ok{color:var(--moss);border-color:color-mix(in srgb,var(--moss) 45%,transparent);background:var(--moss-soft)}
+.audit .bad{color:var(--rust);border-color:color-mix(in srgb,var(--rust) 45%,transparent);background:var(--rust-soft)}
+.empty{margin-top:30px;padding:38px 18px;text-align:center;border:1px dashed var(--line);background:var(--page)}
+.empty b{display:block;font-size:20px;margin-bottom:4px}
+.empty span{font-style:italic;color:var(--mute)}
+footer{margin-top:44px;padding:24px 0 50px;border-top:var(--frame);color:var(--dim);font-size:14px;display:grid;gap:6px;text-align:center}
+footer a{color:var(--mute)}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bar,.records,.reckon,.actions,.msg,footer a,.wheelbox .wcap{display:none!important} body{background:#fff;color:#000} .cover{border:1px solid #999;outline:0} .frame{box-shadow:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>The Maintenance Minder</h1>
-  <p>Paste your asset list, your service rules, and your service history. The board tells you what is overdue,
-     what is due soon at the rate you are actually using each machine, what it refuses to guess about, and what
-     breakdowns cost you against planned service. Everything runs on this page — it sends nothing anywhere.</p>
-</header>
-<main>
-  <div class="inputs">
-    <div><label for="assets">Assets</label><textarea id="assets" spellcheck="false"></textarea></div>
-    <div><label for="schedule">Service rules</label><textarea id="schedule" spellcheck="false"></textarea></div>
-    <div><label for="history">Service history</label><textarea id="history" spellcheck="false"></textarea></div>
+<header class="bar"><div class="wrap">
+  <span class="mark"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="17" fill="none" stroke="#a3461f" stroke-width="3" stroke-dasharray="5 4"/><path d="M32 15v17l10 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>The Maintenance Minder</span>
+  <span class="pill hide-s">runs offline · nothing leaves this page</span>
+  <span class="sp"></span>
+  <a class="lnk hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+</div></header>
+
+<main class="wrap">
+  <section class="cover">
+    <div class="cgrid">
+      <div>
+        <div class="eyebrow">Build It With AI · Episode 26 · free tool</div>
+        <h1>The Maintenance Minder</h1>
+        <p class="tag">A service almanac for every truck, mower &amp; machine you keep.</p>
+        <p class="sub">Drop in your asset list, your service rules and your service history. The board tells you what is overdue, what is due soon at the rate you are <em>actually</em> using each machine, what it refuses to guess about, and what breakdowns cost you against planned service.</p>
+        <div class="orn" aria-hidden="true">❦</div>
+      </div>
+      <div class="wheelbox">
+        <svg class="wheel" id="wheel" viewBox="0 0 380 380" role="img" aria-label="Seasonal service wheel"></svg>
+        <div class="wkey"><span><i style="background:var(--rust)"></i>overdue</span><span><i style="background:var(--gold)"></i>needs a reading</span><span><i style="background:var(--sky)"></i>due soon</span><span><i style="background:var(--moss)"></i>in season</span></div>
+        <div class="wcap" id="wcap">The coming twelve months, starting at your “as of” date. Each service lands on the day it falls due.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec"><span class="rn">I.</span><h2>Your records</h2><span class="note2">three CSV exports from any spreadsheet</span></div>
+  <div class="records">
+    <div class="frame">
+      <label class="drop" id="drop-assets"><input type="file" accept=".csv,text/csv,text/plain" data-target="assets" aria-label="Choose your assets CSV">
+        <span class="num">i.</span><h3>The assets</h3><span class="hint">Drop the file here or click to choose.</span>
+        <div class="cols">Asset, Name, Unit, Current Meter, Meter Date, In Service, Meter At Start</div><div class="state" id="state-assets"></div></label>
+      <details class="paste"><summary>or paste it</summary><label for="assets">Assets</label><textarea id="assets" spellcheck="false"></textarea></details>
+    </div>
+    <div class="frame">
+      <label class="drop" id="drop-schedule"><input type="file" accept=".csv,text/csv,text/plain" data-target="schedule" aria-label="Choose your service rules CSV">
+        <span class="num">ii.</span><h3>The service rules</h3><span class="hint">Drop the file here or click to choose.</span>
+        <div class="cols">Asset, Task, Every Days, Every Meter</div><div class="state" id="state-schedule"></div></label>
+      <details class="paste"><summary>or paste it</summary><label for="schedule">Service rules</label><textarea id="schedule" spellcheck="false"></textarea></details>
+    </div>
+    <div class="frame">
+      <label class="drop" id="drop-history"><input type="file" accept=".csv,text/csv,text/plain" data-target="history" aria-label="Choose your service history CSV">
+        <span class="num">iii.</span><h3>The service history</h3><span class="hint">Drop the file here or click to choose.</span>
+        <div class="cols">Date, Asset, Task, Meter, Cost, Notes</div><div class="state" id="state-history"></div></label>
+      <details class="paste"><summary>or paste it</summary><label for="history">Service history</label><textarea id="history" spellcheck="false"></textarea></details>
+    </div>
   </div>
-  <div class="settings">
-    <div><label for="asof">Board as of (typed, never the clock)</label><input id="asof" value="2026-11-09"></div>
-    <div><label for="duesoon">Due-soon horizon (days)</label><input id="duesoon" value="14"></div>
-    <div><label for="window">Usage window (days)</label><input id="window" value="90"></div>
-    <div><label for="costyear">Cost year</label><input id="costyear" value="2026"></div>
-    <button id="run">Build the board</button>
-    <button id="sample" class="ghost">Load the sample fleet</button>
+
+  <div class="reckon">
+    <div class="dial"><label for="asof">Board as of</label><input id="asof" value="2026-11-09"><small>typed — never the clock</small></div>
+    <div class="dial"><label for="duesoon">Due-soon horizon</label><input id="duesoon" value="14"><small>days</small></div>
+    <div class="dial"><label for="window">Usage window</label><input id="window" value="90"><small>days of recent readings</small></div>
+    <div class="dial"><label for="costyear">Cost year</label><input id="costyear" value="2026"><small>for the money split</small></div>
   </div>
-  <div id="banner">DO NOT TRUST THIS SERVICE BOARD</div>
+  <div class="actions">
+    <button class="btn primary" id="run">Build the board</button>
+    <button class="btn rust" id="sample">Try the sample business</button>
+    <span class="samplenote">Tillbrook Landscape &amp; Snow · 8 machines · fictional</span>
+    <span class="sp"></span>
+    <button class="btn" id="csv" disabled>Download findings (CSV)</button>
+    <button class="btn" id="print" disabled>Print / PDF</button>
+  </div>
+  <div class="msg" id="msg" role="alert"></div>
+
+  <div class="empty fade" id="empty"><b>The almanac awaits your records</b><span>Drop in your three files, or press “Try the sample business” to see a full board on made-up data.</span></div>
+
+  <div id="banner" role="alert">DO NOT TRUST THIS SERVICE BOARD</div>
+  <div id="okbanner"><b>The board ties</b><span id="okline"></span></div>
+
   <div id="out" hidden>
-    <h2>Service board</h2>
-    <table id="board"><thead><tr><th>Asset</th><th>Task</th><th>Status</th><th>Last done</th><th>Due</th><th>What's left</th></tr></thead><tbody></tbody></table>
-    <h2>The money (<span id="yearlabel"></span>)</h2>
-    <table id="money"><thead><tr><th>Asset</th><th>Planned service</th><th>Breakdowns &amp; repairs</th><th>Total</th></tr></thead><tbody></tbody></table>
+    <div class="frame stats fade">
+      <div class="stat r"><div class="k">Overdue</div><div class="v" id="k_over">—</div><div class="d">act now</div></div>
+      <div class="stat s"><div class="k">Due soon</div><div class="v" id="k_soon">—</div><div class="d" id="k_soond">&nbsp;</div></div>
+      <div class="stat g"><div class="k">Needs a reading</div><div class="v" id="k_read">—</div><div class="d">go read the meter</div></div>
+      <div class="stat m"><div class="k">Spend this year</div><div class="v" id="k_spend">—</div><div class="d" id="k_spendd">&nbsp;</div></div>
+    </div>
+
+    <div class="sec"><span class="rn">II.</span><h2>Service board</h2><span class="note2">whichever comes first — the date or the meter</span></div>
+    <div class="frame tbl fade"><table id="board"><thead><tr><th>Asset</th><th>Task</th><th>Status</th><th>Last done</th><th>Due</th><th>What's left</th></tr></thead><tbody></tbody></table></div>
+
+    <div class="sec"><span class="rn">III.</span><h2>The money (<span id="yearlabel"></span>)</h2><span class="note2">planned service against breakdowns</span></div>
+    <div class="frame tbl fade"><table id="money"><thead><tr><th>Asset</th><th>Planned service</th><th>Breakdowns &amp; repairs</th><th>Total</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="moneyline"></p>
-    <h2>Unscheduled repairs</h2>
-    <table id="repairs"><thead><tr><th>Date</th><th>Asset</th><th>What</th><th>Cost</th></tr></thead><tbody></tbody></table>
-    <h2>Refused rows</h2>
-    <table id="refused"><thead><tr><th>Row</th><th>Why</th></tr></thead><tbody></tbody></table>
-    <p class="note" id="dupline"></p>
-    <div id="recon"></div>
+
+    <div class="sec"><span class="rn">IV.</span><h2>Unscheduled repairs</h2></div>
+    <div class="frame tbl fade"><table id="repairs"><thead><tr><th>Date</th><th>Asset</th><th>What</th><th>Cost</th></tr></thead><tbody></tbody></table></div>
+
+    <div class="two">
+      <div>
+        <div class="sec"><span class="rn">V.</span><h2>Refused rows</h2></div>
+        <div class="frame tbl fade"><table id="refused"><thead><tr><th>Row</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+        <p class="note" id="dupline"></p>
+      </div>
+      <div>
+        <div class="sec"><span class="rn">VI.</span><h2>Self-audit</h2><span class="note2">every run</span></div>
+        <div class="frame fade"><div class="audit" id="audit"></div></div>
+        <div id="recon"></div>
+      </div>
+    </div>
   </div>
+
+  <footer>
+    <div>It sorts the records you already keep and refuses to guess about the ones it cannot read. It is not a mechanic, and it does not know about recalls or warranties.</div>
+    <div>Sample data is fictional (Tillbrook Landscape &amp; Snow, @example.com). This page makes no network requests and stores nothing.</div>
+    <div>Free from <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a> · <a href="prompts.html">the prompts</a></div>
+  </footer>
 </main>
-<footer>Free from “Build It With AI.” Sample data is fictional (@example.com). This page makes no network requests and stores nothing.</footer>
 <script>/* EP26 — The Maintenance Minder — shipped engine (implements SPEC.md exactly).
    Works in the browser and under node (module.exports). No network, no storage. */
 (function (root) {
@@ -350,8 +551,58 @@
     if (b.projDays != null && b.daysLeft === b.projDays) t += " at current usage";
     return t;
   }
+  /* ---------- seasonal service wheel (display only) ---------- */
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function isoOK(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if (!m) return null; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.getUTCMonth() === +m[2] - 1 ? d : null; }
+  function dayDiff(a, b) { return Math.round((b - a) / 864e5); }
+  function pt(cx, cy, r, frac) { var a = frac * 2 * Math.PI - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function drawWheel(asOfStr, board, names) {
+    var svg = $("wheel"), cx = 190, cy = 190, h = "";
+    var start = isoOK(asOfStr);
+    h += '<circle class="ring" cx="190" cy="190" r="176"/><circle class="ring2" cx="190" cy="190" r="128"/><circle class="ring2" cx="190" cy="190" r="104"/><circle class="seg" cx="190" cy="190" r="80"/>';
+    if (start) {
+      for (var i = 0; i <= 12; i++) {
+        var first = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1));
+        var off = dayDiff(start, first);
+        if (off > 0 && off < 365) { var p1 = pt(cx, cy, 80, off / 365), p2 = pt(cx, cy, 176, off / 365); h += '<line class="tick" x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '"/>'; }
+        var mid = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 15));
+        var mo = dayDiff(start, mid);
+        if (mo >= 0 && mo < 365) { var pl = pt(cx, cy, 160, mo / 365); h += '<text class="mon' + (i === 0 ? " now" : "") + '" x="' + pl[0].toFixed(1) + '" y="' + (pl[1] + 4).toFixed(1) + '" text-anchor="middle">' + MON[mid.getUTCMonth()] + "</text>"; }
+      }
+      var a1 = pt(cx, cy, 80, 0), a2 = pt(cx, cy, 176, 0);
+      h += '<line class="now-arm" x1="' + a1[0] + '" y1="' + a1[1] + '" x2="' + a2[0] + '" y2="' + a2[1] + '"/>';
+    }
+    var over = 0, unplaced = 0, lanes = {};
+    (board || []).forEach(function (b) {
+      if (b.status === "OVERDUE") { over++; return; }
+      var dd = b.daysLeft != null ? b.daysLeft : b.daysToDate;
+      if (dd == null || dd < 0 || dd >= 365) { if (b.status === "NEEDS A METER READING") unplaced++; return; }
+      var key = Math.round(dd / 9); var lane = lanes[key] = (lanes[key] || 0) + 1;
+      var r = [140, 116, 92, 128][(lane - 1) % 4];
+      var p = pt(cx, cy, r, dd / 365);
+      var cls = b.status === "NEEDS A METER READING" ? "d-NEEDS" : b.status === "DUE SOON" ? "d-DUE" : "d-OK";
+      h += '<circle class="dot ' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="7.5"><title>' + esc((names[b.asset] ? names[b.asset] + " (" + b.asset + ")" : b.asset) + " — " + b.task + " · " + b.status + (b.dateDue ? " · due by date " + b.dateDue : "")) + "</title></circle>";
+    });
+    if (board) {
+      h += '<text class="ctr-n' + (over ? "" : " calm") + '" x="190" y="196" text-anchor="middle">' + over + "</text>";
+      h += '<text class="ctr-l" x="190" y="220" text-anchor="middle">' + (over === 1 ? "service overdue" : "services overdue") + "</text>";
+      if (unplaced) h += '<text class="ctr-l" x="190" y="238" text-anchor="middle" style="fill:var(--gold)">+' + unplaced + " awaiting a reading</text>";
+    } else {
+      h += '<text class="ctr-l" x="190" y="186" text-anchor="middle">awaiting</text><text class="ctr-l" x="190" y="204" text-anchor="middle">your records</text>';
+    }
+    svg.innerHTML = h;
+  }
+  function assetNames() { // display only: Asset -> Name from the first two columns
+    var out = {}; ($("assets").value || "").split(/\r?\n/).slice(1).forEach(function (line) {
+      if (line.indexOf('"') !== -1) return; var c = line.split(","); if (c.length > 1 && c[0].trim()) out[c[0].trim()] = c[1].trim();
+    }); return out;
+  }
+  var last = null;
   function render(r) {
+    last = r;
     $("out").hidden = false;
+    $("empty").style.display = "none";
     $("banner").style.display = r.banner ? "block" : "none";
     var tb = $("board").tBodies[0]; tb.innerHTML = "";
     r.board.forEach(function (b) {
@@ -384,17 +635,74 @@
     });
     $("dupline").textContent = r.duplicates ? r.duplicates + " exact duplicate row" + (r.duplicates > 1 ? "s" : "") + " parked and counted once." : "";
     $("recon").innerHTML = "<b>Reconciliation:</b> " + r.totalRows + " history rows in = " + r.counted + " preventive + " + r.unscheduled + " unscheduled + " + r.duplicates + " duplicate + " + r.refused.length + " refused" + (r.trusted ? " — ties." : " — DOES NOT TIE.");
+    /* new display-only pieces, built from what the engine returned */
+    var cnt = { OVERDUE: 0, "DUE SOON": 0, "NEEDS A METER READING": 0, OK: 0 };
+    r.board.forEach(function (b) { cnt[b.status] = (cnt[b.status] || 0) + 1; });
+    $("k_over").textContent = cnt.OVERDUE; $("k_soon").textContent = cnt["DUE SOON"]; $("k_read").textContent = cnt["NEEDS A METER READING"];
+    $("k_soond").textContent = "within " + $("duesoon").value + " days";
+    $("k_spend").textContent = money(r.moneyTotalCents);
+    $("k_spendd").textContent = r.moneyTotalCents > 0 ? (Math.round(unplanned * 1000 / r.moneyTotalCents) / 10) + "% breakdowns" : "nothing logged in " + $("costyear").value;
+    $("okbanner").style.display = r.banner ? "none" : "block";
+    $("okline").textContent = cnt.OVERDUE + " overdue · " + cnt["DUE SOON"] + " due soon · " + cnt["NEEDS A METER READING"] + " waiting on a meter reading · " + r.totalRows + " history rows accounted for";
+    var chips = [];
+    chips.push([r.trusted, r.trusted ? "self-audit passed" : "self-audit failed"]);
+    chips.push([r.trusted, r.totalRows + " rows in = " + r.counted + " + " + r.unscheduled + " + " + r.duplicates + " + " + r.refused.length]);
+    chips.push([r.configRefusals.length === 0, r.configRefusals.length ? r.configRefusals.length + " setup problem" + (r.configRefusals.length > 1 ? "s" : "") : "setup readable"]);
+    chips.push([true, r.refused.length + " refused · " + r.duplicates + " duplicate"]);
+    $("audit").innerHTML = chips.map(function (c) { return '<span class="' + (c[0] ? "ok" : "bad") + '">' + (c[0] ? "✓ " : "✗ ") + esc(c[1]) + "</span>"; }).join("");
+    drawWheel($("asof").value.trim(), r.board, assetNames());
+    $("wcap").textContent = r.board.length + " services read onto the coming year from " + $("asof").value.trim() + " — each lands on the day it falls due at current usage; overdue ones sit in the centre.";
+    $("csv").disabled = $("print").disabled = false;
   }
   function runNow() {
+    $("msg").style.display = "none";
     var settings = { asOf: $("asof").value.trim(), dueSoonDays: +$("duesoon").value, rateWindowDays: +$("window").value, costYear: +$("costyear").value };
     render(MinderEngine.run($("assets").value, $("schedule").value, $("history").value, settings));
   }
-  $("run").addEventListener("click", runNow);
+  function jump() { if (window.innerWidth < 900) { var o = $("banner").style.display === "block" ? $("banner") : $("okbanner"); if (o && o.scrollIntoView) o.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } }
+  $("run").addEventListener("click", function () { runNow(); jump(); });
   $("sample").addEventListener("click", function () {
     $("assets").value = SAMPLE.assets; $("schedule").value = SAMPLE.schedule; $("history").value = SAMPLE.history;
     $("asof").value = "2026-11-09"; $("duesoon").value = "14"; $("window").value = "90"; $("costyear").value = "2026";
-    runNow();
+    ["assets", "schedule", "history"].forEach(function (k) { loaded(k, "tillbrook-" + k + ".csv", SAMPLE[k]); });
+    runNow(); jump();
   });
+  /* drop zones fill the same text boxes the engine reads */
+  function loaded(k, name, text) {
+    $("state-" + k).textContent = "✓ " + name + " · " + Math.max(0, String(text).trim().split(/\r?\n/).length - 1) + " rows";
+    $("drop-" + k).classList.add("loaded");
+  }
+  function haveAll() { return $("assets").value.trim() && $("schedule").value.trim() && $("history").value.trim(); }
+  function readInto(k, f) {
+    var rd = new FileReader();
+    rd.onload = function () { $(k).value = rd.result; loaded(k, f.name, rd.result); if (haveAll()) { runNow(); jump(); } };
+    rd.readAsText(f);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".drop input[type=file]"), function (inp) {
+    var k = inp.getAttribute("data-target"), drop = $("drop-" + k);
+    inp.addEventListener("change", function (e) { var f = e.target.files[0]; if (f) readInto(k, f); });
+    ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+    drop.addEventListener("drop", function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) readInto(k, f); });
+  });
+  ["asof", "duesoon", "window", "costyear"].forEach(function (id) {
+    $(id).addEventListener("change", function () { if (last) runNow(); else drawWheel($("asof").value.trim(), null, {}); });
+  });
+  $("csv").addEventListener("click", function () {
+    var r = last; if (!r) return;
+    var rows = [["section", "asset", "task_or_what", "status", "detail", "amount"]];
+    r.board.forEach(function (b) { rows.push(["service board", b.asset, b.task, b.status, (b.dateDue || "") + (b.meterDue != null ? " / " + b.meterDue : "") + " — " + leftText(b), ""]); });
+    r.money.forEach(function (m) { rows.push(["money " + $("costyear").value, m.asset, "planned " + money(m.plannedCents) + " · breakdowns " + money(m.unplannedCents), "", "", money(m.totalCents)]); });
+    r.unscheduledRows.forEach(function (u) { rows.push(["unscheduled repair", u.asset, u.task + (u.notes ? " — " + u.notes : ""), "", u.date, money(u.costCents)]); });
+    r.refused.forEach(function (f) { rows.push(["refused row", "", "", "", "row " + f.row + ": " + f.reason, ""]); });
+    r.configRefusals.forEach(function (f) { rows.push(["setup refusal", "", "", "", f, ""]); });
+    var blob = new Blob([rows.map(function (x) { return x.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n") + "\n"], { type: "text/csv" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "maintenance-findings.csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  $("print").addEventListener("click", function () { window.print(); });
+  $("theme").addEventListener("click", function () { var d = document.documentElement;
+    d.dataset.theme = (d.dataset.theme === "dark" || (!d.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches)) ? "light" : "dark"; });
+  drawWheel($("asof").value.trim(), null, {});
 })();
 </script>
 </body>

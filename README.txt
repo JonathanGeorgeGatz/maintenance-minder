@@ -10,8 +10,9 @@ say anything, and what breakdowns cost you against planned service. It
 runs entirely on the page: no account, no server, nothing uploaded.
 
 FILES
-  Maintenance_Minder.html ... THE TOOL. Open it in any browser. Start with
-                              "Load the sample fleet".
+  Maintenance_Minder.html ... THE TOOL. Open it in any browser. Press "Try
+                              the sample business", or drop in your
+                              own three CSV files (or paste them).
   sample/assets.csv ......... the sample fleet (fictional — Tillbrook
   sample/schedule.csv         Landscape & Snow, all @example.com)
   sample/history.csv
